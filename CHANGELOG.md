@@ -1,3 +1,7 @@
+## 0.10.0 (December 2, 2026)
+
+- Include death outcomes data (Medical History / Mortality)
+
 ## 0.9.0 (October 7, 2026)
 
 - Update with new source datasets from contributor

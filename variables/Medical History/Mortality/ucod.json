@@ -1,0 +1,6 @@
+{
+  "id": "ucod",
+  "display_name": "UCOD (Underlying Cause of Death): ICD Code",
+  "description": "",
+  "type": "text"
+}

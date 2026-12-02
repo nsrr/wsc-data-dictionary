@@ -7,19 +7,32 @@ library(hms)
 library(readxl)
 library(purrr)
 
-wscs_path <- "/Volumes/bwh-sleepepi-nsrr-staging/20200115-peppard-wsc/nsrr-prep/_source"
-wscd_path <- "/Volumes/bwh-sleepepi-nsrr-staging/20200115-peppard-wsc/nsrr-prep/_datasets"
-wsca_path <- "/Volumes/bwh-sleepepi-nsrr-staging/20200115-peppard-wsc/nsrr-prep/_archive"
+staging_root <- if (.Platform$OS.type == "windows") {
+  "//rfawin.partners.org/bwh-sleepepi-nsrr-staging"
+} else {
+  "/Volumes/bwh-sleepepi-nsrr-staging"
+}
 
-version <- "0.9.0"
+wsc_root <- file.path(staging_root, "20200115-peppard-wsc", "nsrr-prep")
 
-releasepath <- "/Volumes/bwh-sleepepi-nsrr-staging/20200115-peppard-wsc/nsrr-prep/_releases"
+if (!dir.exists(wsc_root)) {
+  stop("Can't find the WSC staging folder at: ", wsc_root,
+       "\nIs the network share mounted/connected?")
+}
+
+wscs_path   <- file.path(wsc_root, "_source")
+wscd_path   <- file.path(wsc_root, "_datasets")
+wsca_path   <- file.path(wsc_root, "_archive")
+releasepath <- file.path(wsc_root, "_releases")
+
+version <- "0.10.0"
 
 ## Read in most recent version of "source" datasets from Sept2026 for 0.9.0 release:
 wsc_df <- read_excel(file.path(wscs_path, "2026-09-covariates", "NSRR_WSC_data_2026_0916.xlsx"))
 wsc_surv <- read_excel(file.path(wscs_path, "2026-09-covariates", "NSRR_MAILED_SURVEYS_data_2026_0916.xlsx"))
 wsc_drug <- read_excel(file.path(wscs_path, "2026-09-covariates", "NSRR_WSC_ALLDRUGS_2026_0916.xlsx"))
 wsc_mslt <- read_excel(file.path(wscs_path, "2026-09-covariates", "NSRR_WSC_MSLT_data_2026_0916.xlsx"))
+wsc_death <- read_excel(file.path(wscs_path, "2026-12-death", "NSRR_WSC_Death_data_2026_1112.xlsx"))
 
 ####------------------ Creating WSC Dataset + add drug and updated variables ------------------ 
 wsc_df <- wsc_df |>
@@ -234,3 +247,11 @@ wsc_harmonized.new <- wsc_harmonized |>
 
 #harmonized dataset with added survey variables
 write.csv(wsc_harmonized.new, file.path(releasepath, paste0(version, "/wsc-harmonized-dataset-", version, ".csv")), na = "", row.names = F)
+
+
+#death data 2026-12
+wsc_death <- wsc_death |>
+  rename_with(tolower) |>
+  mutate(wsc_vst = 99, .after = wsc_id)
+
+write.csv(wsc_death, file.path(releasepath, paste0(version, "/wsc-death-dataset-", version, ".csv")), na = "", row.names = F)

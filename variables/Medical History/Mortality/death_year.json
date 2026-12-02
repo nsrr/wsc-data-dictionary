@@ -1,0 +1,6 @@
+{
+  "id": "death_year",
+  "display_name": "Death Year",
+  "description": "",
+  "type": "integer"
+}
